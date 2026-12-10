@@ -1,0 +1,8 @@
+(function(root){'use strict';
+const locations=['หอพักศึกษา 10','คณะสิ่งแวดล้อม','ศูนย์การเรียนรู้ MLC','คณะสังคม','สำนักงานอธิการบดี OP','กองกายภาพ','คณะพยาบาล','งานจราจร','วิทยาศาสตร์','หอประชุมมหิดลสิทธาคาร'];
+const labels=["หอพักนักศึกษา 10", "คณะสิ่งแวดล้อมและทรัพยากรศาสตร์", "ศูนย์การเรียนรู้มหิดล", "คณะสังคมศาสตร์และมนุษยศาสตร์", "สำนักงานอธิการบดี", "กองกายภาพและสิ่งแวดล้อม", "คณะพยาบาลศาสตร์", "คอนโด", "คณะวิทยาศาสตร์", "หอประชุมมหิดลสิทธาคาร"];
+function points(values){return locations.map((location,i)=>{const displayLocation=i===7?labels[i]:location,v=values[i]||{},weight=String(v.weight??'').trim(),bins=String(v.bins??'').trim(),time=String(v.time??'').trim();if(weight!==''&&(!Number.isFinite(Number(weight))||Number(weight)<0))throw Error('น้ำหนักของ '+displayLocation+' ต้องเป็นตัวเลขตั้งแต่ 0');if(bins!==''&&(!Number.isInteger(Number(bins))||Number(bins)<0))throw Error('จำนวนถังของ '+displayLocation+' ต้องเป็นจำนวนเต็มตั้งแต่ 0');if(time!==''&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw Error('เวลาของ '+displayLocation+' ต้องเป็น 00:00–23:59');return {location,weight,problem:String(v.problem??'').trim(),bins:bins===''?'':Number(bins),time};});}
+function total(values,key){const present=values.map(v=>String(v[key]??'').trim()).filter(v=>v!=='').map(Number);if(!present.length||present.some(v=>!Number.isFinite(v)||v<0||(key==='bins'&&!Number.isInteger(v))))return '';return String(Math.round(present.reduce((n,v)=>n+v,0)*100)/100);}
+function hasData(v){return !!v&&['weight','bins','time','problem'].some(k=>String(v[k]??'').trim()!=='');}
+const api={locations,labels,points,total,hasData};root.HubFoodModel=api;if(typeof module==='object')module.exports=api;
+})(typeof window==='object'?window:globalThis);
